@@ -848,9 +848,9 @@ for _codice in MESSAGGI_ERRORE:
 if __name__ == "__main__":
     problema = DB_tool.verifica_struttura()
     if problema:
-        print(f"\n❌ {problema}\n   Esegui prima:  python init_db.py\n")
+        print(f"\n {problema}\n   Esegui prima:  python init_db.py\n")
         sys.exit(1)
     if not email_tool.email_configurata():
-        print("ℹ️  Email non configurata nel file .env: i link di conferma verranno stampati qui.")
-    print(f"✅ Server avviato su http://localhost:{config.PORTA}")
+        print("ℹ  Email non configurata nel file .env: i link di conferma verranno stampati qui.")
+    print(f"Server avviato su http://localhost:{config.PORTA}")
     app.run(host="0.0.0.0", port=config.PORTA, debug=config.DEBUG)

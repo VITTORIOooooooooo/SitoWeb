@@ -6,7 +6,7 @@
     <!-- token anti-CSRF letto da app.js e inviato con ogni richiesta fetch -->
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block titolo %}{{ azienda.nome }}{% endblock %} · {{ azienda.nome }}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
     <script>
     // Applico il tema PRIMA di disegnare la pagina (così non c'è il "lampo" bianco)
@@ -20,9 +20,17 @@
 <body class="{% block classe_body %}{% endblock %}">
     {% block sfondo %}{% endblock %}
 
-    <header class="topbar">
-        <div class="contenitore">
-            <a class="logo" href="{{ url_for('azienda') }}"><span class="simbolo">⚡</span>{{ azienda.nome }}</a>
+    <header class="topbar" style="padding: 10px 0;">
+        <div class="contenitore" style="min-height: 120px;">
+            <a class="logo" href="{{ url_for('azienda') }}" style="display: inline-flex; align-items: center; gap: 16px; text-decoration: none;">
+                <span style="width: 200px; height: 115px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; background: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.16); flex-shrink: 0;">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo {{ azienda.nome }}" style="width: 100%; height: 100%; object-fit: contain; transform: scale(1.22); transform-origin: center center;">
+                </span>
+                <span style="display: flex; flex-direction: column; line-height: 1.15;">
+                    <span style="font-size: 1.65rem; font-weight: 800; letter-spacing: 0.5px;">{{ azienda.nome }}</span>
+                    <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; opacity: 0.85; text-transform: uppercase;">Global Solution</span>
+                </span>
+            </a>
 
             {% set pagina = request.endpoint or '' %}
             <nav class="menu" id="menu">
