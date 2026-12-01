@@ -18,7 +18,7 @@ import pymysql.cursors
 
 import config
 
-TABELLE = ["righe_ordine", "ordini", "carrello", "log_attivita", "messaggi", "prodotti", "utenti"]
+TABELLE = ["profili", "righe_ordine", "ordini", "carrello", "log_attivita", "messaggi", "prodotti", "utenti"]
 
 
 # =====================================================================
@@ -115,6 +115,17 @@ def crea_tabelle():
                     scadenza_reset DATETIME NULL,
                     ultimo_accesso DATETIME NULL,
                     creato_il DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """)
+            # Relazione 1:1 con utenti: utente_id è sia PRIMARY KEY sia FOREIGN KEY
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS profili (
+                    utente_id INT PRIMARY KEY,
+                    telefono VARCHAR(20) NOT NULL DEFAULT '',
+                    indirizzo VARCHAR(150) NOT NULL DEFAULT '',
+                    citta VARCHAR(60) NOT NULL DEFAULT '',
+                    cap VARCHAR(10) NOT NULL DEFAULT '',
+                    FOREIGN KEY (utente_id) REFERENCES utenti(id) ON DELETE CASCADE
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
             cursor.execute("""
@@ -230,7 +241,7 @@ def verifica_struttura():
     colonne = {(r["TABLE_NAME"].lower(), r["COLUMN_NAME"].lower()) for r in righe}
     necessarie = [("utenti", "password_hash"), ("prodotti", "immagine"), ("prodotti", "categoria"),
                   ("log_attivita", "azione"), ("messaggi", "testo"), ("carrello", "quantita"),
-                  ("ordini", "totale"), ("righe_ordine", "prezzo_unitario")]
+                  ("ordini", "totale"), ("righe_ordine", "prezzo_unitario"), ("profili", "telefono")]
     mancanti = [f"{t}.{c}" for t, c in necessarie if (t, c) not in colonne]
     if mancanti:
         return "Struttura del database mancante o vecchia (" + ", ".join(mancanti) + ")."
@@ -238,7 +249,7 @@ def verifica_struttura():
 
 
 # =====================================================================
-#  UTENTI
+#  UTENTI E PROFILO (1:1)
 # =====================================================================
 
 CAMPI_UTENTE = "id, username, email, ruolo, attivo, ultimo_accesso, creato_il"
@@ -330,6 +341,25 @@ def aggiorna_utente(utente_id, ruolo, attivo):
 
 def elimina_utente(utente_id):
     return scrivi("DELETE FROM utenti WHERE id = %s", (utente_id,))
+
+
+def recupera_profilo(utente_id):
+    """Legge i recapiti (relazione 1:1) o restituisce campi vuoti se non ancora compilati."""
+    riga = leggi("SELECT * FROM profili WHERE utente_id = %s", (utente_id,), uno=True)
+    return riga or {"telefono": "", "indirizzo": "", "citta": "", "cap": ""}
+
+
+def salva_profilo(utente_id, telefono, indirizzo, citta, cap):
+    """Inserisce o aggiorna l'unica riga associata all'utente nella tabella profili (1:1)."""
+    scrivi("""
+        INSERT INTO profili (utente_id, telefono, indirizzo, citta, cap)
+        VALUES (%s, %s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+            telefono = VALUES(telefono),
+            indirizzo = VALUES(indirizzo),
+            citta = VALUES(citta),
+            cap = VALUES(cap)
+    """, (utente_id, telefono, indirizzo, citta, cap))
 
 
 # =====================================================================

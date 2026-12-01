@@ -4,7 +4,7 @@
 <div class="intestazione">
     <div>
         <h1>Il mio profilo</h1>
-        <p>Le informazioni del tuo account e la sicurezza.</p>
+        <p>Le informazioni del tuo account, i recapiti di spedizione e la sicurezza.</p>
     </div>
 </div>
 
@@ -49,4 +49,30 @@
         </form>
     </section>
 </div>
+
+<section class="card blocco" style="margin-top:20px">
+    <h2>📦 Recapiti di spedizione <small class="muto" style="font-weight:400">(tabella <code>profili</code> in relazione 1:1 con <code>utenti</code>)</small></h2>
+    <form method="post" action="{{ url_for('salva_recapiti') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-griglia">
+            <div class="campo">
+                <label for="p-indirizzo">Indirizzo</label>
+                <input id="p-indirizzo" name="indirizzo" maxlength="150" value="{{ recapiti.indirizzo }}" placeholder="Via Roma 10">
+            </div>
+            <div class="campo">
+                <label for="p-citta">Città</label>
+                <input id="p-citta" name="citta" maxlength="60" value="{{ recapiti.citta }}" placeholder="Reggio Emilia">
+            </div>
+            <div class="campo">
+                <label for="p-cap">CAP</label>
+                <input id="p-cap" name="cap" maxlength="10" value="{{ recapiti.cap }}" placeholder="42121">
+            </div>
+            <div class="campo">
+                <label for="p-telefono">Telefono</label>
+                <input id="p-telefono" name="telefono" maxlength="20" value="{{ recapiti.telefono }}" placeholder="+39 333 0000000">
+            </div>
+        </div>
+        <button class="btn" type="submit" style="width:fit-content; margin-top: 14px;">Salva recapiti</button>
+    </form>
+</section>
 {% endblock %}

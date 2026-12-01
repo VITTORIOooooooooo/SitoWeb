@@ -38,7 +38,7 @@ app.config.update(
 
 @app.before_request
 def prima_di_ogni_richiesta():
-    if request.endpoint == "static":
+    if request.endpoint in ("static", "immagine_prodotto"):
         return
 
     # 1) Carico l'utente loggato (se c'è) leggendo il suo id dalla sessione
@@ -359,7 +359,20 @@ def profilo():
             log("password", "Password cambiata dal profilo")
             flash("Password aggiornata.", "successo")
         return redirect(url_for("profilo"))
-    return render_template("profilo.html")
+    return render_template("profilo.html", recapiti=DB_tool.recupera_profilo(g.utente["id"]))
+
+
+@app.post("/profilo/recapiti")
+@login_richiesto
+def salva_recapiti():
+    telefono = request.form.get("telefono", "").strip()[:20]
+    indirizzo = request.form.get("indirizzo", "").strip()[:150]
+    citta = request.form.get("citta", "").strip()[:60]
+    cap = request.form.get("cap", "").strip()[:10]
+    DB_tool.salva_profilo(g.utente["id"], telefono, indirizzo, citta, cap)
+    log("profilo", "Aggiornati i recapiti di spedizione (1:1)")
+    flash("Recapiti di spedizione salvati.", "successo")
+    return redirect(url_for("profilo"))
 
 
 # =====================================================================
@@ -528,6 +541,8 @@ def valida_prodotto(form):
         errori.append("Inserisci data di produzione e data di uscita.")
     elif dati["data_produzione"] > dati["data_uscita"]:
         errori.append("La data di produzione non può essere successiva alla data di uscita.")
+    if dati["quantita"] == 0 and dati["disponibilita"] == "Disponibile":
+        dati["disponibilita"] = "Esaurito"
     return dati, errori
 
 
